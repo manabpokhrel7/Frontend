@@ -9,7 +9,7 @@ url_object = URL.create(
     host="localhost",
     database="postgres",
 )
-engine = create_engine(url_object, echo=True)
+engine = create_engine(url_object, echo=False)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

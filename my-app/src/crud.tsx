@@ -33,6 +33,7 @@ interface UserError {
 }
 
 export default function Crud() {
+  axios.defaults.withCredentials = true
   const [users, setUsers] = useState({name: '', email: '', password: ''});
   const [response, setResponse] = useState<User[]>([]);
   const [error, setError] = useState<UserError>({message: ''});
@@ -60,9 +61,9 @@ export default function Crud() {
         onClose={() => setError({ message: '' })}
         modal
       >
-        <div style={{ padding: '20px', textAlign: 'center', color: '#333' }}>
+        <div className="error-modal">
           <p>{error.message}</p>
-          <button type="button" onClick={() => setError({ message: '' })}>
+          <button type="button" className="btn btn-primary" onClick={() => setError({ message: '' })}>
             Close
           </button>
         </div>
@@ -101,86 +102,128 @@ export default function Crud() {
 
   // Render the component
   return (
-    <div>
-      <Auth />
-      {handleError()}
-      <div className="crud-container">
-        <h1>User Management</h1>
-        {/* Form to add a user */}
-        <form className="user-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="name">Name</label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              onChange={handleChange}
-              placeholder="Enter name"
-              required
-            />
+    <div className="app-shell">
+      <div className="app-main">
+        <Auth onAuthChange={fetchUsers} />
+        {handleError()}
+
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h1>User Management</h1>
+              <p>Add people to the desk and keep their records current.</p>
+            </div>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              onChange={handleChange}
-              placeholder="Enter email"
-              required
-            />
-          </div>
+          <form className="user-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label htmlFor="crud-name">Name</label>
+              <input
+                type="text"
+                id="crud-name"
+                name="name"
+                onChange={handleChange}
+                placeholder="Enter name"
+                required
+              />
+            </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              onChange={handleChange}
-              placeholder="Enter password"
-              required
-            />
-          </div>
+            <div className="form-group">
+              <label htmlFor="crud-email">Email</label>
+              <input
+                type="email"
+                id="crud-email"
+                name="email"
+                onChange={handleChange}
+                placeholder="Enter email"
+                required
+              />
+            </div>
 
-            <button type="submit" className="add-btn">
+            <div className="form-group">
+              <label htmlFor="crud-password">Password</label>
+              <input
+                type="password"
+                id="crud-password"
+                name="password"
+                onChange={handleChange}
+                placeholder="Enter password"
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary add-btn">
               Add User
             </button>
           </form>
+        </section>
 
-        {/* Table to display users */}
-        <h2>Users</h2>
-        <div className="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Password</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h2 className="section-title">Users</h2>
+              <p>{response.length} record{response.length === 1 ? '' : 's'} loaded</p>
+            </div>
+          </div>
 
-            <tbody>
-                {response.map((user) => (
-                  <tr key={user.id.toString()}>
-                    <td>{ user.name }</td>
-                    <td>{ user.email }</td>
-                    <td>{ user.password }</td>
-                    <td className="actions">
-                      <button type="button" className="edit-btn" onClick={() => handleEdit({name: users.name, email: user.email, password: users.password } as UserEdit)}>
-                        Edit
-                      </button>
-                      <button type="button" className="delete-btn" onClick={() => handleDelete({ name: user.name, email: user.email, password: user.password } as UserDelete)}>
-                        Delete
-                      </button>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Password</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {response.length === 0 ? (
+                  <tr>
+                    <td colSpan={4}>
+                      <p className="empty-state">No users yet. Add one above or sign in first.</p>
                     </td>
                   </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  response.map((user) => (
+                    <tr key={user.id.toString()}>
+                      <td>{user.name}</td>
+                      <td>{user.email}</td>
+                      <td>{user.password}</td>
+                      <td className="actions">
+                        <button
+                          type="button"
+                          className="btn btn-edit"
+                          onClick={() =>
+                            handleEdit({
+                              name: users.name,
+                              email: user.email,
+                              password: users.password,
+                            } as UserEdit)
+                          }
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-delete"
+                          onClick={() =>
+                            handleDelete({
+                              name: user.name,
+                              email: user.email,
+                              password: user.password,
+                            } as UserDelete)
+                          }
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </div>
   )

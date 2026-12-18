@@ -16,7 +16,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(255))
     email: Mapped[str] = mapped_column(String(255))
     password: Mapped[str] = mapped_column(String(255))
-    user_id: Mapped[int] = mapped_column(ForeignKey("auth.id"), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("auth.id"))
 
 class Auth(Base):
     __tablename__ = "auth"
@@ -24,3 +24,4 @@ class Auth(Base):
     name: Mapped[str] = mapped_column(String(255))
     email: Mapped[str] = mapped_column(String(255))
     password: Mapped[str] = mapped_column(String(255))
+    email_hash: Mapped[str] = mapped_column(String(255))
