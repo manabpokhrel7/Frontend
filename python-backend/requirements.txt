@@ -1,0 +1,10 @@
+uvicorn
+fastapi
+responses
+datetime
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg2
+itsdangerous
+starlette-session-middleware
